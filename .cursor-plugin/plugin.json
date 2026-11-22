@@ -1,0 +1,11 @@
+{
+  "name": "mockora",
+  "displayName": "Mockora",
+  "version": "1.0.0",
+  "description": "Local-first API mocking with Mockora: build mock environments, record and replay real traffic, verify calls and inspect logs from Cursor.",
+  "author": {
+    "name": "Mockora"
+  },
+  "keywords": ["api", "mock", "mocking", "testing", "record", "replay", "cassette", "mcp", "http", "rest", "sse", "openapi"],
+  "logo": "assets/logo.svg"
+}

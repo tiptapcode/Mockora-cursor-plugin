@@ -1,0 +1,7 @@
+# Verify calls
+
+Check that a client made the expected calls to a Mockora mock.
+
+1. Ask for the environment and the expected call (method, path, optional query, headers, body, and count such as `exactly: 1`).
+2. `verify_calls` with that pattern.
+3. Report `ok`, `actualCount` and, on failure, each near-miss with the fields that differed.
