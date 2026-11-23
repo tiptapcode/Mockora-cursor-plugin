@@ -54,13 +54,22 @@ Needs Node.js 20 or later. Until `@mockora/mcp` 1.x is on npm, build it from the
 **Mockora desktop:** nothing to configure. Start the app; it writes a local token
 file (`mcp-token.json`, mode 0600) that the server picks up. Scopes: `read`, `write`, `traffic`.
 
-**Mockora server:** create a token in Studio → **API tokens**, then set:
+**Mockora server:** create a token in Studio → **API tokens**, then export it in your
+shell profile. Configuration comes from environment variables only; never paste a token
+into `mcp.json` or commit it.
 
-| Variable | Example | Notes |
+```bash
+# ~/.zshrc or ~/.bashrc
+export MOCKORA_API_URL="https://mockora.example.com"
+export MOCKORA_TOKEN="<paste the token from Studio>"
+# optional: export MOCKORA_WORKSPACE="<workspace id>"
+```
+
+| Variable | Default | Notes |
 |----------|---------|-------|
-| `MOCKORA_API_URL` | `https://mockora.example.com` | Default `http://127.0.0.1:4000` (desktop) |
-| `MOCKORA_TOKEN` | `mkt_…` | Personal token; never commit it |
-| `MOCKORA_WORKSPACE` | `ws_…` | Optional; defaults to the token's workspace |
+| `MOCKORA_API_URL` | `http://127.0.0.1:4000` | Mockora API (desktop default port) |
+| `MOCKORA_TOKEN` | desktop token file | Personal API token; keep it in your environment only |
+| `MOCKORA_WORKSPACE` | token's workspace | Optional |
 
 Token scopes (capped at your role; expire after 30 days by default):
 

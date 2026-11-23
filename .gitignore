@@ -1,4 +1,13 @@
 node_modules/
 .DS_Store
-.env
 *.log
+
+# Secrets never go in git: config comes from environment variables only
+.env
+.env.*
+!.env.example
+*.pem
+*.p12
+*.key
+mcp-token.json
+.cursor/mcp.json

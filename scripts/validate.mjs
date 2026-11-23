@@ -41,6 +41,17 @@ for (const d of readdirSync('skills')) {
   if (!new RegExp(`^name: ${d}$`, 'm').test(fm) || !/^description:/m.test(fm)) fail(`skills/${d}: name must match folder, description required`);
 }
 
+// No secrets in git (t141u): flag credential-looking strings in every tracked file.
+const SECRET = /(Bearer [A-Za-z0-9._~+/-]{8,}|sk_(live|test)_[A-Za-z0-9]+|gh[pousr]_[A-Za-z0-9]{20,}|github_pat_|AKIA[0-9A-Z]{16}|xox[abpr]-|-----BEGIN [A-Z ]*PRIVATE KEY|mk[a-z]?_[A-Za-z0-9]{8,}|:\/\/[^/:@\s${}]+:[^/@\s${}]+@|(password|passwd|secret|token|api[_-]?key|client_secret)["']?\s*[:=]\s*["'][^"'$\s{<[]{4,}["'])/i;
+const tracked = execFileSync('git', ['ls-files'], { encoding: 'utf8' }).split('\n').filter(Boolean);
+for (const f of tracked) {
+  if (/(^|\/)\.env(\.|$)/.test(f) && !f.endsWith('.env.example')) fail(`${f}: .env files must not be committed`);
+  if (f === 'scripts/validate.mjs') continue;
+  readFileSync(f, 'utf8').split('\n').forEach((line, i) => {
+    if (SECRET.test(line)) fail(`${f}:${i + 1}: secret-like string (use an env var or a runtime value)`);
+  });
+}
+
 if (pin) {
   try {
     const out = execFileSync('npm', ['view', `@mockora/mcp@${pin}`, 'version', '--json'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
