@@ -36,6 +36,8 @@ else {
 for (const f of readdirSync('rules')) {
   const fm = frontMatter(`rules/${f}`);
   if (!/^description: .+/m.test(fm) || !/^alwaysApply: (true|false)$/m.test(fm)) fail(`rules/${f}: needs description and alwaysApply`);
+  // QA M5: the safety rule (untrusted content, confirm) must always be in context
+  if (f === 'mockora-safety.mdc' && !/^alwaysApply: true$/m.test(fm)) fail('rules/mockora-safety.mdc: must be alwaysApply: true');
 }
 for (const d of readdirSync('skills')) {
   const fm = frontMatter(`skills/${d}/SKILL.md`);

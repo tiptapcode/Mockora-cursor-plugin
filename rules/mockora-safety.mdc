@@ -1,11 +1,6 @@
 ---
 description: Safe use of the Mockora MCP tools (mock environments, record/replay, logs)
-alwaysApply: false
-globs:
-  - "**/*.json"
-  - "**/*.yaml"
-  - "**/*.yml"
-  - "**/openapi*"
+alwaysApply: true
 ---
 
 mockora-safety:
