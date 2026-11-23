@@ -18,6 +18,7 @@ const frontMatter = (p) => {
 
 const plugin = json('.cursor-plugin/plugin.json');
 for (const k of ['name', 'displayName', 'version', 'description', 'logo']) if (!plugin[k]) fail(`plugin.json: missing ${k}`);
+if (plugin.license !== 'MIT' || !existsSync('LICENSE')) fail('plugin.json: license must be MIT with a LICENSE file');
 if (plugin.logo && !existsSync(plugin.logo)) fail(`plugin.json: logo ${plugin.logo} not found`);
 
 const server = json('mcp.json').mcpServers?.mockora;

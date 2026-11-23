@@ -6,6 +6,20 @@
   "author": {
     "name": "Mockora"
   },
-  "keywords": ["api", "mock", "mocking", "testing", "record", "replay", "cassette", "mcp", "http", "rest", "sse", "openapi"],
+  "license": "MIT",
+  "keywords": [
+    "api",
+    "mock",
+    "mocking",
+    "testing",
+    "record",
+    "replay",
+    "cassette",
+    "mcp",
+    "http",
+    "rest",
+    "sse",
+    "openapi"
+  ],
   "logo": "assets/logo.svg"
 }

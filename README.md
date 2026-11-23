@@ -145,3 +145,7 @@ was captured, then switches to replay.
 
 - [Mockora](https://github.com/tiptapcode/Mockora)
 - [`@mockora/mcp` source](https://github.com/tiptapcode/Mockora/tree/main/packages/mcp)
+
+## License
+
+[MIT](./LICENSE)
