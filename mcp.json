@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "mockora": {
+      "command": "npx",
+      "args": ["-y", "@mockora/mcp@^1"]
+    }
+  }
+}
