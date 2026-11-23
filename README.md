@@ -28,18 +28,16 @@ verify that your code made the calls it should.
 
 ### 1. Install the plugin
 
-Install from the Cursor Marketplace, or add the server in Cursor settings (`~/.cursor/mcp.json`):
+Install from the Cursor Marketplace, or add the server in Cursor settings (`~/.cursor/mcp.json`).
+The default (shipped in the plugin) is for **Mockora desktop**: no `env` block, the server uses
+`http://127.0.0.1:4000` and the desktop token file.
 
 ```json
 {
   "mcpServers": {
     "mockora": {
       "command": "npx",
-      "args": ["-y", "@mockora/mcp@^1"],
-      "env": {
-        "MOCKORA_API_URL": "${env:MOCKORA_API_URL}",
-        "MOCKORA_TOKEN": "${env:MOCKORA_TOKEN}"
-      }
+      "args": ["-y", "@mockora/mcp@^1"]
     }
   }
 }
@@ -56,15 +54,30 @@ file (`mcp-token.json`, mode 0600) that the server picks up, even if you start t
 after Cursor. Scopes: `read`, `write`, `traffic` (never `destructive`).
 
 **Mockora server:** `MOCKORA_TOKEN` is required. Create a token in Studio → **API tokens**,
-then export it with an `https` `MOCKORA_API_URL` in your shell profile and restart Cursor.
-Configuration comes from environment variables only; never paste a token into `mcp.json`
-or commit it.
+export it with an `https` `MOCKORA_API_URL` in your shell profile, add an `env` block to your
+own `~/.cursor/mcp.json` and restart Cursor. Configuration comes from environment variables
+only; never paste a token into `mcp.json` or commit it.
 
 ```bash
 # ~/.zshrc or ~/.bashrc
 export MOCKORA_API_URL="https://mockora.example.com"
 export MOCKORA_TOKEN="<paste the token from Studio>"
 # optional: export MOCKORA_WORKSPACE="<workspace id>"
+```
+
+```json
+{
+  "mcpServers": {
+    "mockora": {
+      "command": "npx",
+      "args": ["-y", "@mockora/mcp@^1"],
+      "env": {
+        "MOCKORA_API_URL": "${env:MOCKORA_API_URL}",
+        "MOCKORA_TOKEN": "${env:MOCKORA_TOKEN}"
+      }
+    }
+  }
+}
 ```
 
 | Variable | Default | Notes |

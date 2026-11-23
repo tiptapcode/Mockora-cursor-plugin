@@ -2,11 +2,7 @@
   "mcpServers": {
     "mockora": {
       "command": "npx",
-      "args": ["-y", "@mockora/mcp@^1"],
-      "env": {
-        "MOCKORA_API_URL": "${env:MOCKORA_API_URL}",
-        "MOCKORA_TOKEN": "${env:MOCKORA_TOKEN}"
-      }
+      "args": ["-y", "@mockora/mcp@^1"]
     }
   }
 }

@@ -28,9 +28,9 @@ else {
   if (server.command !== 'npx') fail('mcp.json: command must be npx');
   pin = /^@mockora\/mcp@(\^\d+)$/.exec(server.args?.find((a) => a.startsWith('@mockora/mcp')) ?? '')?.[1];
   if (!pin) fail('mcp.json: args must pin @mockora/mcp@^<major>');
-  for (const [k, v] of Object.entries(server.env ?? {})) {
-    if (!/^\$\{env:[A-Z_]+\}$/.test(v)) fail(`mcp.json: env ${k} must be an \${env:...} placeholder, never a literal`);
-  }
+  // QA retest: the shipped default is desktop; an env block of unset ${env:...} placeholders
+  // would reach the server as literals. The server variant lives in the README.
+  if (server.env !== undefined) fail('mcp.json: the default is desktop and has no env block (server variant: README)');
 }
 
 for (const f of readdirSync('rules')) {
