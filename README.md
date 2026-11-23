@@ -45,7 +45,9 @@ Install from the Cursor Marketplace, or add the server in Cursor settings (`~/.c
 }
 ```
 
-Needs Node.js 20 or later.
+Needs Node.js 20 or later. Until `@mockora/mcp` 1.x is on npm, build it from the
+[Mockora repo](https://github.com/tiptapcode/Mockora) (`npm ci && npm run build:packages`) and use
+`"command": "node", "args": ["<repo>/packages/mcp/dist/index.js"]`.
 
 ### 2. Connect to Mockora
 
