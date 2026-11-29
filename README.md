@@ -67,10 +67,13 @@ export it with an `https` `MOCKORA_API_URL` in your shell profile, add an `env` 
 own `~/.cursor/mcp.json` and restart Cursor. Configuration comes from environment variables
 only; never paste a token into `mcp.json` or commit it.
 
+Run this yourself (the agent never handles your token). Reading it from a secret manager keeps it
+out of the file:
+
 ```bash
 # ~/.zshrc or ~/.bashrc
 export MOCKORA_API_URL="https://mockora.example.com"
-export MOCKORA_TOKEN="<paste the token from Studio>"
+export MOCKORA_TOKEN="$(security find-generic-password -s mockora -w)"   # macOS Keychain
 # optional: export MOCKORA_WORKSPACE="<workspace id>"
 ```
 
@@ -100,7 +103,7 @@ If a tool reports `config_placeholder`, Cursor passed the literal `${env:MOCKORA
 API keys are refused; create a personal token instead. The desktop token file is never
 sent to a remote API.
 
-Token scopes (capped at your role; expire after 30 days by default):
+Token scopes (capped at your role; expire after 30 days by default; 60 writes per 60 s):
 
 | Scope | Allows |
 |-------|--------|
@@ -130,15 +133,20 @@ Start with `read` and add scopes only as needed.
 ## Development
 
 ```bash
-node scripts/validate.mjs                    # manifest, rules, skills lint, secret scan (CI runs this)
-node scripts/check-tools.mjs ../Mockora      # mcp-tools.json vs the tools Mockora registers
+node scripts/validate.mjs                  # manifest, rules, skills lint, secret scan (CI runs this)
+node scripts/check-tools.mjs ../Mockora    # mcp-tools.json vs the built MCP's tools/list
 ```
 
 The skills lint checks: `name` matches the folder, a trigger-style `description` (80–1024
-characters, with "Use when"), Workflow / Gotchas / Verify sections, SKILL.md under 500 lines,
-linked files exist and every reference file is linked, and every tool name exists in
-`mcp-tools.json` (and every tool is covered by a skill). After a Mockora MCP change, run
-`check-tools.mjs` with `--write` and update the skills.
+characters, with "Use when"), `## Workflow` / `## Gotchas` / `## Verify` headings, SKILL.md under
+500 lines, links and `#anchors` resolve, every reference file is linked, every tool-like name is a
+real tool and every tool is covered, example JSON parses and fits a tool's arguments, and no
+example uses a redaction marker as a matcher.
+
+`check-tools.mjs` starts the built server (`packages/mcp/dist`, read-only) and compares names,
+scopes, argument names, required arguments and `confirm`. After a Mockora MCP change, update the
+skills and run it with `--write`. CI runs it too when the repo has a `MOCKORA_READ_TOKEN` secret
+(read-only access to the private Mockora repo); without it that job is skipped.
 
 ## Links
 
