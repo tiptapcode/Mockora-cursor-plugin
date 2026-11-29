@@ -16,5 +16,5 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - name: Validate manifest, mcp.json, rules, skills and the npm pin
+      - name: Validate manifest, mcp.json, rules, skills lint, secret scan and the npm pin
         run: node scripts/validate.mjs

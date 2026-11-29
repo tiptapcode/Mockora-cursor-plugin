@@ -1,0 +1,149 @@
+{
+  "source": "https://github.com/tiptapcode/Mockora/tree/main/packages/mcp/src/tools",
+  "tools": [
+    {
+      "name": "get_status",
+      "scope": "read"
+    },
+    {
+      "name": "list_environments",
+      "scope": "read"
+    },
+    {
+      "name": "get_environment",
+      "scope": "read"
+    },
+    {
+      "name": "list_routes",
+      "scope": "read"
+    },
+    {
+      "name": "get_route",
+      "scope": "read"
+    },
+    {
+      "name": "get_logs",
+      "scope": "read"
+    },
+    {
+      "name": "get_cassette_summary",
+      "scope": "read"
+    },
+    {
+      "name": "list_cassette_interactions",
+      "scope": "read"
+    },
+    {
+      "name": "export_environment",
+      "scope": "read"
+    },
+    {
+      "name": "create_environment",
+      "scope": "write"
+    },
+    {
+      "name": "update_environment",
+      "scope": "write"
+    },
+    {
+      "name": "create_route",
+      "scope": "write"
+    },
+    {
+      "name": "update_route",
+      "scope": "write"
+    },
+    {
+      "name": "add_response",
+      "scope": "write"
+    },
+    {
+      "name": "update_response",
+      "scope": "write"
+    },
+    {
+      "name": "create_folder",
+      "scope": "write"
+    },
+    {
+      "name": "rename_folder",
+      "scope": "write"
+    },
+    {
+      "name": "reorder_folders",
+      "scope": "write"
+    },
+    {
+      "name": "start_mock",
+      "scope": "write"
+    },
+    {
+      "name": "stop_mock",
+      "scope": "write"
+    },
+    {
+      "name": "restart_mock",
+      "scope": "write"
+    },
+    {
+      "name": "reset_replay_session",
+      "scope": "write"
+    },
+    {
+      "name": "import_environment",
+      "scope": "write"
+    },
+    {
+      "name": "verify_calls",
+      "scope": "traffic"
+    },
+    {
+      "name": "list_unmatched_requests",
+      "scope": "traffic"
+    },
+    {
+      "name": "get_scenario_state",
+      "scope": "traffic"
+    },
+    {
+      "name": "set_traffic_mode",
+      "scope": "traffic"
+    },
+    {
+      "name": "set_cassette_target",
+      "scope": "traffic"
+    },
+    {
+      "name": "rotate_env_token",
+      "scope": "traffic"
+    },
+    {
+      "name": "delete_environment",
+      "scope": "destructive"
+    },
+    {
+      "name": "delete_route",
+      "scope": "destructive"
+    },
+    {
+      "name": "delete_folder",
+      "scope": "destructive"
+    },
+    {
+      "name": "clear_cassette",
+      "scope": "destructive"
+    },
+    {
+      "name": "replace_cassette",
+      "scope": "destructive"
+    },
+    {
+      "name": "reset_scenarios",
+      "scope": "destructive"
+    },
+    {
+      "name": "reset_request_journal",
+      "scope": "destructive"
+    }
+  ]
+}

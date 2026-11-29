@@ -1,6 +1,7 @@
 #!/usr/bin/env node
-// Validates the plugin layout: manifest, mcp.json pin, rule/skill front matter,
-// and (MCP spec §9/§10) that the pinned @mockora/mcp range exists on npm.
+// Validates the plugin layout: manifest, mcp.json pin, rule/skill/command front matter,
+// the skills lint (name, description, sections, links, tool names vs mcp-tools.json),
+// the secret scan, and (MCP spec §9/§10) that the pinned @mockora/mcp range exists on npm.
 // The npm check warns until the package is published; STRICT_NPM=1 makes it fail.
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
@@ -39,10 +40,80 @@ for (const f of readdirSync('rules')) {
   // QA M5: the safety rule (untrusted content, confirm) must always be in context
   if (f === 'mockora-safety.mdc' && !/^alwaysApply: true$/m.test(fm)) fail('rules/mockora-safety.mdc: must be alwaysApply: true');
 }
+// Skills lint (Agent Skills spec + this repo's conventions).
+const TOOLS = new Set((json('mcp-tools.json').tools ?? []).map((t) => t.name));
+if (TOOLS.size === 0) fail('mcp-tools.json: no tools listed');
+// A backticked snake_case word starting with a tool verb is a tool reference.
+const TOOL_REF = /`((?:get|list|create|update|delete|set|add|start|stop|restart|reset|rename|reorder|rotate|verify|clear|replace|export|import)_[a-z_]+)`/g;
+const used = new Set();
+const lintToolRefs = (file, text) => {
+  for (const m of text.matchAll(TOOL_REF)) {
+    if (TOOLS.has(m[1])) used.add(m[1]);
+    else fail(`${file}: \`${m[1]}\` is not a Mockora MCP tool (see mcp-tools.json)`);
+  }
+};
+const field = (fm, key) => {
+  const m = new RegExp(`^${key}:[ \\t]*(.*)$`, 'm').exec(fm);
+  if (!m) return null;
+  if (!/^[>|]-?\s*$/.test(m[1])) return m[1].trim().replace(/^["']|["']$/g, '');
+  // folded / literal block: the indented lines that follow
+  const rest = fm.slice(m.index + m[0].length + 1).split('\n');
+  const lines = [];
+  for (const l of rest) { if (/^\s+\S/.test(l)) lines.push(l.trim()); else if (l.trim()) break; }
+  return lines.join(' ');
+};
+const walk = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(`${dir}/${e.name}`) : [`${dir}/${e.name}`]));
+
 for (const d of readdirSync('skills')) {
-  const fm = frontMatter(`skills/${d}/SKILL.md`);
-  if (!new RegExp(`^name: ${d}$`, 'm').test(fm) || !/^description:/m.test(fm)) fail(`skills/${d}: name must match folder, description required`);
+  const file = `skills/${d}/SKILL.md`;
+  if (!existsSync(file)) { fail(`skills/${d}: missing SKILL.md`); continue; }
+  const text = readFileSync(file, 'utf8');
+  const fm = frontMatter(file);
+  const name = field(fm, 'name');
+  const desc = field(fm, 'description');
+  if (name !== d) fail(`${file}: name must match the folder (${d})`);
+  if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(d) || d.length > 64) fail(`${file}: name must be lowercase-hyphen, at most 64 characters`);
+  if (!desc) fail(`${file}: description required`);
+  else {
+    if (desc.length < 80 || desc.length > 1024) fail(`${file}: description must be 80-1024 characters (is ${desc.length})`);
+    if (!/\bUse when\b/.test(desc)) fail(`${file}: description must say when to use it ("Use when ...")`);
+  }
+  const lines = text.split('\n').length;
+  if (lines > 500) fail(`${file}: ${lines} lines; keep SKILL.md under 500 and move detail to references/`);
+  for (const section of ['## Workflow', '## Gotchas', '## Verify']) {
+    if (!text.includes(section)) fail(`${file}: missing a "${section}" section`);
+  }
+  // Every linked or mentioned local file exists; every reference file is linked from SKILL.md.
+  const linked = new Set();
+  for (const m of text.matchAll(/\]\(([^)#\s]+)\)|`((?:references|scripts|assets)\/[^`\s]+)`/g)) {
+    const target = m[1] ?? m[2];
+    if (/^[a-z]+:/.test(target)) continue;
+    linked.add(target);
+    if (!existsSync(`skills/${d}/${target}`)) fail(`${file}: links ${target}, which does not exist`);
+  }
+  for (const sub of ['references', 'scripts', 'assets']) {
+    if (!existsSync(`skills/${d}/${sub}`)) continue;
+    for (const f of walk(`skills/${d}/${sub}`)) {
+      const rel = f.slice(`skills/${d}/`.length);
+      if (!linked.has(rel)) fail(`${file}: ${rel} is never linked from SKILL.md`);
+    }
+  }
+  for (const f of [file, ...(existsSync(`skills/${d}/references`) ? walk(`skills/${d}/references`) : [])]) {
+    lintToolRefs(f, readFileSync(f, 'utf8'));
+  }
 }
+// Commands and agents: name + description front matter (Cursor plugin quality gates).
+for (const dir of ['commands', 'agents']) {
+  if (!existsSync(dir)) continue;
+  for (const f of readdirSync(dir)) {
+    const fm = frontMatter(`${dir}/${f}`);
+    if (field(fm, 'name') !== f.replace(/\.md$/, '') || !field(fm, 'description')) fail(`${dir}/${f}: needs name (matching the file) and description`);
+    lintToolRefs(`${dir}/${f}`, readFileSync(`${dir}/${f}`, 'utf8'));
+  }
+}
+for (const f of readdirSync('rules')) lintToolRefs(`rules/${f}`, readFileSync(`rules/${f}`, 'utf8'));
+// Coverage: every MCP tool appears in at least one skill.
+for (const t of TOOLS) if (!used.has(t)) fail(`no skill, command or rule mentions the ${t} tool`);
 
 // No secrets in git (t141u): flag credential-looking strings in every tracked file.
 const SECRET = /(Bearer [A-Za-z0-9._~+/-]{8,}|sk_(live|test)_[A-Za-z0-9]+|gh[pousr]_[A-Za-z0-9]{20,}|github_pat_|AKIA[0-9A-Z]{16}|xox[abpr]-|-----BEGIN [A-Z ]*PRIVATE KEY|mk[a-z]?_[A-Za-z0-9]{8,}|:\/\/[^/:@\s${}]+:[^/@\s${}]+@|(password|passwd|secret|token|api[_-]?key|client_secret)["']?\s*[:=]\s*["'][^"'$\s{<[]{4,}["'])/i;
