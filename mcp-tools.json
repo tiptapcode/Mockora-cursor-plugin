@@ -3,147 +3,525 @@
   "tools": [
     {
       "name": "get_status",
-      "scope": "read"
+      "scope": "read",
+      "confirm": false,
+      "args": [],
+      "required": []
     },
     {
       "name": "list_environments",
-      "scope": "read"
+      "scope": "read",
+      "confirm": false,
+      "args": [
+        "workspaceId"
+      ],
+      "required": []
     },
     {
       "name": "get_environment",
-      "scope": "read"
+      "scope": "read",
+      "confirm": false,
+      "args": [
+        "environmentId"
+      ],
+      "required": [
+        "environmentId"
+      ]
     },
     {
       "name": "list_routes",
-      "scope": "read"
+      "scope": "read",
+      "confirm": false,
+      "args": [
+        "environmentId",
+        "folderId"
+      ],
+      "required": [
+        "environmentId"
+      ]
     },
     {
       "name": "get_route",
-      "scope": "read"
+      "scope": "read",
+      "confirm": false,
+      "args": [
+        "environmentId",
+        "routeId"
+      ],
+      "required": [
+        "environmentId",
+        "routeId"
+      ]
     },
     {
       "name": "get_logs",
-      "scope": "read"
+      "scope": "read",
+      "confirm": false,
+      "args": [
+        "cursor",
+        "environmentId",
+        "includeBodies",
+        "limit",
+        "matched",
+        "method",
+        "pathContains",
+        "statusCode"
+      ],
+      "required": [
+        "environmentId"
+      ]
     },
     {
       "name": "get_cassette_summary",
-      "scope": "read"
+      "scope": "read",
+      "confirm": false,
+      "args": [
+        "environmentId"
+      ],
+      "required": [
+        "environmentId"
+      ]
     },
     {
       "name": "list_cassette_interactions",
-      "scope": "read"
+      "scope": "read",
+      "confirm": false,
+      "args": [
+        "cursor",
+        "environmentId",
+        "includePreviews",
+        "limit"
+      ],
+      "required": [
+        "environmentId"
+      ]
     },
     {
       "name": "export_environment",
-      "scope": "read"
+      "scope": "read",
+      "confirm": false,
+      "args": [
+        "environmentId"
+      ],
+      "required": [
+        "environmentId"
+      ]
     },
     {
       "name": "create_environment",
-      "scope": "write"
+      "scope": "write",
+      "confirm": false,
+      "args": [
+        "endpointPrefix",
+        "name",
+        "port",
+        "workspaceId"
+      ],
+      "required": [
+        "name"
+      ]
     },
     {
       "name": "update_environment",
-      "scope": "write"
+      "scope": "write",
+      "confirm": false,
+      "args": [
+        "cors",
+        "endpointPrefix",
+        "environmentId",
+        "expectedVersion",
+        "headers",
+        "hostname",
+        "latencyMs",
+        "name",
+        "port",
+        "restoreRuntimeState"
+      ],
+      "required": [
+        "environmentId",
+        "expectedVersion"
+      ]
     },
     {
       "name": "create_route",
-      "scope": "write"
+      "scope": "write",
+      "confirm": false,
+      "args": [
+        "documentation",
+        "enabled",
+        "environmentId",
+        "expectedVersion",
+        "folderId",
+        "method",
+        "path",
+        "randomSeed",
+        "responseMode",
+        "responses",
+        "sequenceEnd",
+        "type"
+      ],
+      "required": [
+        "environmentId",
+        "expectedVersion",
+        "method",
+        "path"
+      ]
     },
     {
       "name": "update_route",
-      "scope": "write"
+      "scope": "write",
+      "confirm": false,
+      "args": [
+        "documentation",
+        "enabled",
+        "environmentId",
+        "expectedVersion",
+        "folderId",
+        "method",
+        "path",
+        "randomSeed",
+        "responseMode",
+        "responses",
+        "routeId",
+        "sequenceEnd",
+        "type"
+      ],
+      "required": [
+        "environmentId",
+        "expectedVersion",
+        "routeId"
+      ]
     },
     {
       "name": "add_response",
-      "scope": "write"
+      "scope": "write",
+      "confirm": false,
+      "args": [
+        "environmentId",
+        "expectedVersion",
+        "makeDefault",
+        "response",
+        "routeId"
+      ],
+      "required": [
+        "environmentId",
+        "expectedVersion",
+        "response",
+        "routeId"
+      ]
     },
     {
       "name": "update_response",
-      "scope": "write"
+      "scope": "write",
+      "confirm": false,
+      "args": [
+        "environmentId",
+        "expectedVersion",
+        "makeDefault",
+        "patch",
+        "responseId",
+        "routeId"
+      ],
+      "required": [
+        "environmentId",
+        "expectedVersion",
+        "responseId",
+        "routeId"
+      ]
     },
     {
       "name": "create_folder",
-      "scope": "write"
+      "scope": "write",
+      "confirm": false,
+      "args": [
+        "environmentId",
+        "expectedVersion",
+        "name"
+      ],
+      "required": [
+        "environmentId",
+        "expectedVersion",
+        "name"
+      ]
     },
     {
       "name": "rename_folder",
-      "scope": "write"
+      "scope": "write",
+      "confirm": false,
+      "args": [
+        "environmentId",
+        "expectedVersion",
+        "folderId",
+        "name"
+      ],
+      "required": [
+        "environmentId",
+        "expectedVersion",
+        "folderId",
+        "name"
+      ]
     },
     {
       "name": "reorder_folders",
-      "scope": "write"
+      "scope": "write",
+      "confirm": false,
+      "args": [
+        "environmentId",
+        "expectedVersion",
+        "folderIds"
+      ],
+      "required": [
+        "environmentId",
+        "expectedVersion",
+        "folderIds"
+      ]
     },
     {
       "name": "start_mock",
-      "scope": "write"
+      "scope": "write",
+      "confirm": false,
+      "args": [
+        "environmentId"
+      ],
+      "required": [
+        "environmentId"
+      ]
     },
     {
       "name": "stop_mock",
-      "scope": "write"
+      "scope": "write",
+      "confirm": false,
+      "args": [
+        "environmentId"
+      ],
+      "required": [
+        "environmentId"
+      ]
     },
     {
       "name": "restart_mock",
-      "scope": "write"
+      "scope": "write",
+      "confirm": false,
+      "args": [
+        "environmentId"
+      ],
+      "required": [
+        "environmentId"
+      ]
     },
     {
       "name": "reset_replay_session",
-      "scope": "write"
+      "scope": "write",
+      "confirm": false,
+      "args": [
+        "environmentId"
+      ],
+      "required": [
+        "environmentId"
+      ]
     },
     {
       "name": "import_environment",
-      "scope": "write"
-    },
-    {
-      "name": "verify_calls",
-      "scope": "traffic"
-    },
-    {
-      "name": "list_unmatched_requests",
-      "scope": "traffic"
-    },
-    {
-      "name": "get_scenario_state",
-      "scope": "traffic"
+      "scope": "write",
+      "confirm": false,
+      "args": [
+        "document",
+        "name",
+        "port",
+        "workspaceId"
+      ],
+      "required": [
+        "document"
+      ]
     },
     {
       "name": "set_traffic_mode",
-      "scope": "traffic"
+      "scope": "traffic",
+      "confirm": false,
+      "args": [
+        "environmentId",
+        "expectedVersion",
+        "mode",
+        "targetBaseUrl"
+      ],
+      "required": [
+        "environmentId",
+        "expectedVersion",
+        "mode"
+      ]
     },
     {
       "name": "set_cassette_target",
-      "scope": "traffic"
+      "scope": "traffic",
+      "confirm": false,
+      "args": [
+        "environmentId",
+        "expectedVersion",
+        "targetBaseUrl"
+      ],
+      "required": [
+        "environmentId",
+        "expectedVersion",
+        "targetBaseUrl"
+      ]
     },
     {
       "name": "rotate_env_token",
-      "scope": "traffic"
+      "scope": "traffic",
+      "confirm": false,
+      "args": [
+        "environmentId"
+      ],
+      "required": [
+        "environmentId"
+      ]
+    },
+    {
+      "name": "verify_calls",
+      "scope": "traffic",
+      "confirm": false,
+      "args": [
+        "allowRestored",
+        "body",
+        "count",
+        "environmentId",
+        "epoch",
+        "headers",
+        "idempotentReplay",
+        "limit",
+        "matchedBy",
+        "method",
+        "path",
+        "pathRegex",
+        "query",
+        "since",
+        "until"
+      ],
+      "required": [
+        "environmentId"
+      ]
+    },
+    {
+      "name": "list_unmatched_requests",
+      "scope": "traffic",
+      "confirm": false,
+      "args": [
+        "cursor",
+        "environmentId",
+        "limit",
+        "matchedBy"
+      ],
+      "required": [
+        "environmentId"
+      ]
+    },
+    {
+      "name": "get_scenario_state",
+      "scope": "traffic",
+      "confirm": false,
+      "args": [
+        "environmentId"
+      ],
+      "required": [
+        "environmentId"
+      ]
     },
     {
       "name": "delete_environment",
-      "scope": "destructive"
+      "scope": "destructive",
+      "confirm": true,
+      "args": [
+        "confirm",
+        "environmentId",
+        "expectedVersion"
+      ],
+      "required": [
+        "environmentId",
+        "expectedVersion"
+      ]
     },
     {
       "name": "delete_route",
-      "scope": "destructive"
+      "scope": "destructive",
+      "confirm": true,
+      "args": [
+        "confirm",
+        "environmentId",
+        "expectedVersion",
+        "routeId"
+      ],
+      "required": [
+        "environmentId",
+        "expectedVersion",
+        "routeId"
+      ]
     },
     {
       "name": "delete_folder",
-      "scope": "destructive"
+      "scope": "destructive",
+      "confirm": true,
+      "args": [
+        "confirm",
+        "environmentId",
+        "expectedVersion",
+        "folderId"
+      ],
+      "required": [
+        "environmentId",
+        "expectedVersion",
+        "folderId"
+      ]
     },
     {
       "name": "clear_cassette",
-      "scope": "destructive"
+      "scope": "destructive",
+      "confirm": true,
+      "args": [
+        "confirm",
+        "environmentId"
+      ],
+      "required": [
+        "environmentId"
+      ]
     },
     {
       "name": "replace_cassette",
-      "scope": "destructive"
+      "scope": "destructive",
+      "confirm": true,
+      "args": [
+        "cassette",
+        "confirm",
+        "environmentId"
+      ],
+      "required": [
+        "cassette",
+        "environmentId"
+      ]
     },
     {
       "name": "reset_scenarios",
-      "scope": "destructive"
+      "scope": "destructive",
+      "confirm": true,
+      "args": [
+        "confirm",
+        "environmentId",
+        "name"
+      ],
+      "required": [
+        "environmentId"
+      ]
     },
     {
       "name": "reset_request_journal",
-      "scope": "destructive"
+      "scope": "destructive",
+      "confirm": true,
+      "args": [
+        "confirm",
+        "environmentId"
+      ],
+      "required": [
+        "environmentId"
+      ]
     }
   ]
 }

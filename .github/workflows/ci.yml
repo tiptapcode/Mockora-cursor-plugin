@@ -18,3 +18,35 @@ jobs:
           node-version: "22"
       - name: Validate manifest, mcp.json, rules, skills lint, secret scan and the npm pin
         run: node scripts/validate.mjs
+
+  # mcp-tools.json vs the real MCP tools/list (names, scopes, arguments, required, confirm).
+  # Mockora is private: this runs only when the repo has a MOCKORA_READ_TOKEN secret
+  # (a fine-grained, read-only token for tiptapcode/Mockora); otherwise it is skipped.
+  mcp-drift:
+    runs-on: ubuntu-latest
+    env:
+      HAS_TOKEN: ${{ secrets.MOCKORA_READ_TOKEN != '' }}
+    steps:
+      - name: Skip notice
+        if: env.HAS_TOKEN != 'true'
+        run: echo "::notice::MOCKORA_READ_TOKEN is not set; skipping the MCP drift check (run scripts/check-tools.mjs locally)"
+      - uses: actions/checkout@v4
+        if: env.HAS_TOKEN == 'true'
+      - uses: actions/checkout@v4
+        if: env.HAS_TOKEN == 'true'
+        with:
+          repository: tiptapcode/Mockora
+          ref: main
+          path: mockora
+          token: ${{ secrets.MOCKORA_READ_TOKEN }}
+      - uses: actions/setup-node@v4
+        if: env.HAS_TOKEN == 'true'
+        with:
+          node-version: "22"
+      - name: Build the Mockora MCP server
+        if: env.HAS_TOKEN == 'true'
+        working-directory: mockora
+        run: npm ci && npm run build:packages
+      - name: Compare mcp-tools.json with tools/list
+        if: env.HAS_TOKEN == 'true'
+        run: node scripts/check-tools.mjs mockora
