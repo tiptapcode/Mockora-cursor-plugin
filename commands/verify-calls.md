@@ -1,9 +1,14 @@
+---
+name: verify-calls
+description: Check that a client made the expected calls to a Mockora mock (method, path, query, headers, body, count) and report near-misses.
+---
+
 # Verify calls
 
-Check that a client made the expected calls to a Mockora mock.
+Follow the `verify-mock-calls` skill.
 
-1. Ask for the environment and the expected call (method, path, optional query, headers, body, and count such as `exactly: 1`).
-2. `verify_calls` with that pattern. For a secret header (`Authorization`, `Cookie`, API keys), prefer
-   `true` / `false` to check it was or was not sent. Matching its exact value needs a token with the
-   `write` scope, and `[redacted]` is never a valid value.
-3. Report `ok`, `actualCount` and, on failure, each near-miss with the fields that differed.
+1. Ask for the environment and the expected call: method, path, optional query, headers, body,
+   and a count such as `exactly: 1`.
+2. `verify_calls` with that pattern. For a secret header (`Authorization`, `Cookie`, API keys),
+   use `true` / `false` to check it was or was not sent. Never use `[redacted]` as a value.
+3. Report `ok` and `actualCount`, and on failure each near-miss with the fields that differed.
