@@ -367,7 +367,7 @@
     },
     {
       "name": "rotate_env_token",
-      "scope": "traffic",
+      "scope": "read",
       "confirm": false,
       "args": [
         "environmentId"

@@ -63,8 +63,11 @@ Configuration is validated before any network call: an empty token, an unexpande
 |-------|------------------|
 | `read` | `get_status`, `list_environments`, `get_environment`, `list_routes`, `get_route`, `get_logs`, `get_cassette_summary`, `list_cassette_interactions`, `export_environment` |
 | `write` | `create_environment`, `update_environment`, `import_environment`, `create_route`, `update_route`, `add_response`, `update_response`, `create_folder`, `rename_folder`, `reorder_folders`, `start_mock`, `stop_mock`, `restart_mock`, `reset_replay_session` |
-| `traffic` | `set_traffic_mode`, `set_cassette_target`, `rotate_env_token`, `verify_calls`, `list_unmatched_requests`, `get_scenario_state` |
+| `traffic` | `set_traffic_mode`, `set_cassette_target`, `verify_calls`, `list_unmatched_requests`, `get_scenario_state` |
 | `destructive` | `delete_environment`, `delete_route`, `delete_folder`, `clear_cassette`, `replace_cassette`, `reset_scenarios`, `reset_request_journal` (each call also needs `confirm: true`) |
+
+`rotate_env_token` needs no scope and changes nothing: it always refuses with `rotate_in_studio`.
+Environment tokens are rotated only in Studio → Settings → Environment token.
 
 Rate limits (server mode, shared across instances): each token gets **60 writes per 60 s** by
 default (the server admin can change `MOCKORA_TOKEN_WRITE_LIMIT` and

@@ -28,7 +28,8 @@ const fromToolsList = (tools) =>
     const props = Object.keys(t.inputSchema?.properties ?? {}).sort();
     return {
       name: t.name,
-      scope: SCOPE.exec(t.description ?? '')?.[1] ?? 'unknown',
+      // a tool answered by the MCP server itself (no API call) is listed as read
+      scope: SCOPE.exec(t.description ?? '')?.[1] ?? (/needs no token scope/i.test(t.description ?? '') ? 'read' : 'unknown'),
       confirm: props.includes('confirm'),
       args: props,
       required: [...(t.inputSchema?.required ?? [])].sort()

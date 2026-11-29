@@ -46,8 +46,8 @@ Saving routes or folders does not reset the session.
   token required".
 - Token hand-off: the user copies the token from Studio (environment Settings → Access token) into
   the test runner's secret store. The agent never asks for it, repeats it or writes it to a file.
-  `rotate_env_token` returns only the last 4 characters (enough to confirm which token is current)
-  and invalidates the old token immediately.
+  Rotation happens only in Studio → Settings → Environment token, which shows the new token once.
+  `rotate_env_token` makes no API call and always returns `rotate_in_studio`; nothing changes.
 - Multi-instance: one instance owns a running environment. During failover (about 10–12 s) `/m`
   answers 503 with `Retry-After: 2` and reason `failover_in_progress`; the gateway never retries a
   request itself, so retry in the client after the delay.

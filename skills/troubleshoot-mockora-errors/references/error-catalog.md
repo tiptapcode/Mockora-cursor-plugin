@@ -13,6 +13,7 @@ covered by the mockora-setup skill.
 | `lease_held` | API 409 | Another instance owns the running environment; it keeps serving |
 | `journal_epoch_changed` | API 409 | Journal restarted (failover or restart) |
 | `mock_not_running` | API 409 | Start the mock |
+| `rotate_in_studio` | `rotate_env_token` (MCP, no API call) | Env tokens are rotated only in Studio → Settings → Environment token (shown once). Nothing changed; the current token still works. Tell the user |
 | `redacted_literal_not_allowed` | `verify_calls` 400 | A `[REDACTED]` / `[redacted]` marker used as a header or query matcher; use `true` / `false` presence instead |
 | `redacted_value` | `replace_cassette` 400 | The cassette holds redaction markers (a redacted export); only an admin session's unredacted export can be uploaded |
 | `import_too_large` | OpenAPI import 400 | Spec too big or too deeply nested for the import budget; split it or import fewer paths |

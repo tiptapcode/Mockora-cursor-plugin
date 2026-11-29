@@ -48,7 +48,7 @@ if (TOOLS.size === 0) fail('mcp-tools.json: no tools listed');
 const VERBS = 'get|list|create|update|delete|set|add|start|stop|restart|reset|rename|reorder|rotate|verify|clear|replace|export|import|fetch|read|remove|run|send|copy|move|patch|put|post|show|find|search|check|enable|disable|upload|download|open|close|record|replay|toggle|edit|modify|describe|inspect|query|count|create|make|write|save|load|sync|watch|poll|retry|cancel|revoke|resend|invite|accept';
 const TOOL_REF = new RegExp(`(?<![\\w/.-])((?:${VERBS})_[a-z0-9]+(?:_[a-z0-9]+)*)(?![\\w-])`, 'g');
 // Error reasons and other identifiers that start with a verb but are not tools.
-const NOT_TOOLS = new Set(['import_too_large']);
+const NOT_TOOLS = new Set(['import_too_large', 'rotate_in_studio']);
 const used = new Set();
 const lintToolRefs = (file, text) => {
   for (const m of text.matchAll(TOOL_REF)) {
