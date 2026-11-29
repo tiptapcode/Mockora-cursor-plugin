@@ -40,12 +40,15 @@ All writes need `expectedVersion` (the latest `version` you read).
   "responseMode": "sequential", "sequenceEnd": "stick-on-last" }
 ```
 
-Then order the responses OK, OK, 429 (`update_route` with the full `responses` list, keeping each
-existing `id`).
+Then order the responses OK, OK, 429 with `update_route` and the full `responses` list. Build it
+from `get_route` and copy each response unchanged: same `id`, every header row with its
+`enabled` and `description`, and `[redacted]` values exactly as read (they keep the stored secret).
+If Mockora refuses a marker (older versions answer `validation_failed`), stop and ask the user to
+reorder in Studio; never drop the row.
 
 ## Environment-wide CORS, header and delay
 
 ```json
 { "environmentId": "env_1", "expectedVersion": 8, "cors": true, "latencyMs": 150,
-  "headers": [{ "key": "X-Mock", "value": "mockora" }] }
+  "headers": [{ "key": "X-Mock", "value": "mockora", "enabled": true, "description": "Marks mock responses" }] }
 ```

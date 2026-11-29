@@ -3,22 +3,28 @@ name: mockora-setup
 description: >-
   Connect Cursor to Mockora (desktop app or self-hosted server) through the
   @mockora/mcp server: check the connection, pick desktop or server config,
-  create a personal token with the right scopes, and fix config errors. Use
-  when the user is setting up the Mockora plugin, asks which token or scopes to
-  use, sees config_placeholder, unauthorized or api_unreachable on the first
-  tool call, or asks whether Mockora tools are working.
+  create a personal token with the right scopes, and fix configuration errors
+  (details.reason such as config_placeholder, token_missing, insecure_api_url).
+  Use when the user is setting up the Mockora plugin, asks which token or
+  scopes to use, the very first Mockora tool call fails, or asks whether
+  Mockora tools are working. For errors from later tool calls, use
+  troubleshoot-mockora-errors.
 ---
 
 # Mockora setup
 
-**Default: desktop needs no configuration. Never put a token in `mcp.json` or any committed file.**
+**Default: desktop needs no configuration. Tokens are user-only: never ask for, receive, echo or
+write a token, never edit `mcp.json` or a shell profile (`~/.zshrc`, `~/.bashrc`) with one, and
+never run `export MOCKORA_TOKEN` yourself. Show the user the command and let them run it.**
 
 ## Workflow
 
 1. Call `get_status`. It returns the API mode (`desktop` or `server`), the version, the token's
    scopes and workspace. If it succeeds, setup is done: report mode, scopes and workspace.
-2. If it fails, branch on the error code (table below). Fix the config, then ask the user to
-   restart Cursor (MCP servers read their environment at start) and call `get_status` again.
+2. If it fails, branch on `details.reason` (table below). Tell the user the fix; any step that
+   touches a token or a shell profile is theirs to do (show the snippet from
+   [references/config.md](references/config.md), marked "run this yourself"). Then the user
+   restarts Cursor (MCP servers read their environment at start) and you call `get_status` again.
 3. If a task needs a scope the token lacks, name the scope and where to get it (Studio → Settings →
    API tokens). Suggest the smallest set: `read`, then `write`, then `traffic`. Offer `destructive`
    only when the user asks for deletes or resets.
@@ -27,7 +33,7 @@ description: >-
 
 | | Mockora desktop | Mockora server |
 |--|-----------------|----------------|
-| Config | Plugin default: no `env` block | `MOCKORA_API_URL` (https) + `MOCKORA_TOKEN` exported in the shell, passed with `${env:…}` in the user's own `~/.cursor/mcp.json` |
+| Config | Plugin default: no `env` block | The **user** exports `MOCKORA_API_URL` (https) and `MOCKORA_TOKEN` and passes them with `${env:…}` in their own `~/.cursor/mcp.json` |
 | Token | Desktop writes `mcp-token.json` (mode 0600) itself | Personal token `mkt_…` from Studio → Settings → API tokens, 30 days by default |
 | Scopes | `read`, `write`, `traffic` (never `destructive`) | Chosen at creation, capped at the creator's current role |
 | Transport rule | Token file is only ever sent to a loopback API | Non-loopback URLs must be `https` |
@@ -62,6 +68,8 @@ Mockora API, or it is too old).
 - Disabling a user in Studio revokes their tokens, sessions and open streams on every instance.
 - Health checks never send the token; a working `/api/health` does not prove the token is valid.
   Only `get_status` does.
+- Each token gets 60 writes per 60 s (server default). Bulk builds can hit `rate_limited`: wait
+  `details.retryAfter` seconds. Error meanings after setup: troubleshoot-mockora-errors.
 
 ## Verify
 

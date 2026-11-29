@@ -24,9 +24,12 @@ before `set_cassette_target` or `set_traffic_mode`.**
 3. `set_traffic_mode` with `mode: "record"` and `targetBaseUrl` (or `set_cassette_target` first),
    plus `expectedVersion`. `egress_denied` = host not on the workspace allow-list: tell the user
    to allow it in Studio; you cannot change it.
-4. `start_mock` (or `restart_mock`). Server mode: `/m/<environmentId>` needs the
-   `X-Mockora-Env-Token` header. If the user has no token, offer `rotate_env_token` and warn that
-   the token is shown once and the old one stops working.
+4. `start_mock` (or `restart_mock`). Server mode: record and replay need the
+   `X-Mockora-Env-Token` header on **both** the gateway (`/m/<environmentId>`) and the direct mock
+   URL. The user copies the token from Studio (environment Settings → Access token) into their
+   client or CI secret store; you never ask for it, see it or write it. If it must be replaced,
+   confirm first, then `rotate_env_token`: it returns only the last 4 characters, the old token
+   stops working at once (other clients and CI break), and the user copies the new one from Studio.
 5. User runs the client against the mock URL. Then `get_cassette_summary` (count, size, session)
    and `list_cassette_interactions` (method, path, status, `used`) to confirm the capture.
 6. Confirm, then `set_traffic_mode` `mode: "replay"`. Upstream is no longer contacted.
@@ -58,5 +61,6 @@ Matching, sessions, limits and what is stored: [references/cassette-details.md](
 ## Verify
 
 1. `get_cassette_summary` shows the expected entry count.
-2. In replay, run the client again: `get_logs` with `matched: "cassette_hit"` shows hits and
-   `list_unmatched_requests` (`matchedBy: "miss"`) is empty. Misses: use debug-unmatched-request.
+2. In replay, run the client again. `list_unmatched_requests` with `matchedBy: "miss"` is empty
+   (count misses this way: `get_logs` currently logs a miss as `cassette_hit` with status 404, so
+   only `cassette_hit` rows with a non-404 status are hits). Misses: use debug-unmatched-request.

@@ -21,8 +21,9 @@ export default async function handler(event, context) {
 }
 ```
 
-Pass it as `{ "mode": "script", "script": { "source": "<the code above>" } }`. A source without
-`handler(event, context)` or with a syntax error is rejected.
+Pass it as `{ "mode": "script", "script": { "source": "<the code above>" } }`. The source is not
+compiled on save: a syntax error or a missing `handler(event, context)` is stored and then answers
+500 with the error message on every request. curl the route right after saving.
 
 ### Forward-mutate
 

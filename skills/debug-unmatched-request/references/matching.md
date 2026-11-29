@@ -44,9 +44,13 @@ Common mistakes:
 
 Client: `POST /v1/payments` → 404, `matched: "unhandled"`.
 
-1. `get_environment`: `endpointPrefix` is `api`.
-2. `list_routes`: route `POST /v1/payments` exists, enabled. It serves `/api/v1/payments`.
-3. `verify_calls` with `pathRegex: "payments$"` shows the call at `/v1/payments`: the client's
-   base URL is missing `/api`.
-4. Smallest fix: the client's base URL (no Mockora change). Only clear `endpointPrefix` if the user
-   wants the mock to serve paths without it.
+1. `get_environment`: `endpointPrefix` is `/api/v1`.
+2. `list_routes`: route `POST /payments` exists and is enabled, so the mock serves
+   `POST /api/v1/payments`.
+3. `verify_calls` with `pathRegex: "payments$"` finds the call at `/v1/payments`: the client's base
+   URL is missing `/api`.
+4. Smallest fix: the client's base URL becomes `<mock url>/api/v1`. No Mockora change.
+
+Contrast: if `endpointPrefix` reads `api/v1` (no leading slash) and even `POST /api/v1/payments`
+returns 404, the prefix is the bug on an older Mockora: `update_environment`
+`endpointPrefix: "/api/v1"`, then curl again.

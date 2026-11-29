@@ -2,21 +2,32 @@
 
 ## `details.reason` values
 
+Configuration reasons (`config_placeholder`, `token_missing`, `token_file_insecure`,
+`token_file_invalid`, `invalid_api_url`, `insecure_api_url`, `legacy_key_not_supported`) are
+covered by the mockora-setup skill.
+
 | Reason | Where | Meaning / fix |
 |--------|-------|---------------|
-| `config_placeholder` | config | `${env:…}` not expanded: export the variable, restart Cursor |
-| `token_missing` | config | Desktop not running, or `MOCKORA_TOKEN` empty |
-| `token_file_insecure` | config | Token file readable by others: `chmod 600` |
-| `token_file_invalid` | config | Token file corrupt: restart desktop |
-| `invalid_api_url` / `insecure_api_url` | config | Bad URL / plain http to a remote host |
-| `legacy_key_not_supported` | config | `mkr_` key: create a personal token |
 | `tokens_require_server_mode` | API 409 | Personal tokens exist only on a Mockora server |
 | `sharing_requires_server_mode` | API 409 | Sharing and invitations need a server with sign-in |
 | `lease_held` | API 409 | Another instance owns the running environment; it keeps serving |
 | `journal_epoch_changed` | API 409 | Journal restarted (failover or restart) |
 | `mock_not_running` | API 409 | Start the mock |
-| `invitation_used` / `invitation_closed` | API 409 | Invitation already accepted, revoked or expired |
+| `redacted_literal_not_allowed` | `verify_calls` 400 | A `[REDACTED]` / `[redacted]` marker used as a header or query matcher; use `true` / `false` presence instead |
+| `redacted_value` | `replace_cassette` 400 | The cassette holds redaction markers (a redacted export); only an admin session's unredacted export can be uploaded |
+| `import_too_large` | OpenAPI import 400 | Spec too big or too deeply nested for the import budget; split it or import fewer paths |
+| `invalid_spec` | OpenAPI import 400 | Not valid OpenAPI / Swagger (bad JSON or YAML, empty source); fix the document |
+| `invalid_header` | route save 400 | Header name with spaces or invalid characters, or a value with CR/LF; fix the row |
 | `role_exceeds_inviter` | API 403 | You can't grant a role above your own |
+| `share_cannot_invite` | API 403 | An editor role that comes from a share can't invite |
+| `sign_in_required` | accept 401 | Sign in, then open the invitation link again |
+| `email_mismatch` | accept 403 | Signed in with a different address than the one invited |
+| `email_unverified` | accept 403 | The sign-in provider hasn't verified the email |
+| `inviter_inactive` | accept 403 | The inviter was disabled or can no longer invite; ask for a new invitation |
+| `invitation_invalid` | accept 404 | Unknown or mistyped link |
+| `invitation_used` | accept 409 | Already accepted |
+| `invitation_revoked` / `invitation_expired` | accept 410 | Revoked or expired; ask for a new invitation |
+| `invitation_closed` | resend/revoke 409 | The invitation is no longer open |
 | `failover_in_progress` | API / `/m` 503 | Retry after `Retry-After` (2 s) |
 | `egress_denied` | API / `/m` 403 | Host not allow-listed, or private/metadata address |
 | `upstream_body_too_large` | `/m` 502 | Recorded body over 5 MB; not stored |
@@ -26,16 +37,18 @@
 
 | Response | Meaning |
 |----------|---------|
-| 404, `X-Mockora-Cassette: miss`, `failedChecks` | Replay miss (see debug-unmatched-request) |
+| 404, `X-Mockora-Cassette: miss`, `failedChecks` | Replay miss (see debug-unmatched-request). The log currently records it as `cassette_hit` with status 404; count misses with `matchedBy: "miss"` |
+| 500 with a script error message | A script response with a syntax error (saved without compiling) |
 | 404, no cassette header | No route matched in `mock` mode |
-| 401 "Environment token required" | Server-mode `/m` record/replay without `X-Mockora-Env-Token` |
+| 401 "Environment token required" | Server-mode record/replay without `X-Mockora-Env-Token`, on `/m` **or** the direct mock URL; the user copies the token from Studio |
 | 503 + `Retry-After: 2` | Failover; the gateway never retries itself, so a POST is never sent twice |
 | 422 on a repeated `Idempotency-Key` | Same key, different body, within a replay session |
 | `X-Mockora-Cassette: skipped` | Forwarded but not stored (cap, concurrent clear/replace, write error) |
 
 ## Retry policy for agents
 
-- Safe to retry once after the given delay: `rate_limited`, `failover_in_progress`,
+- Safe to retry after the given delay: `rate_limited` (wait `retryAfter`, then continue),
+  `failover_in_progress`,
   `version_conflict` (after re-reading), `api_unreachable` (after the user starts Mockora).
 - Never retry automatically: `forbidden_scope`, `unauthorized`, `egress_denied`,
   `confirm_required`, `validation_failed` (fix first), destructive calls.

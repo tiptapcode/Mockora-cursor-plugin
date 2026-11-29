@@ -20,13 +20,29 @@ above a role an admin set explicitly.
 - **Copy link:** right-click a folder (or environment) → Copy link. The link opens the resource
   for people who already have access; it grants nothing by itself.
 - **Invite:** right-click → Share → enter up to 20 email addresses, pick `viewer` or `editor` →
-  Send. Only editors and admins can invite, and nobody can grant a role above their own.
+  Send. Only instance editors and admins can invite (an editor role that comes from a share
+  can't: 403 `share_cannot_invite`), and nobody can grant a role above their own.
   Inviting without binding the email to the invitee is admin-only.
 - **Manage:** the Share dialog lists members and pending invitations: change a member's role,
   remove a member, resend or revoke an invitation.
-- **Accept:** the invitee opens the email link, signs in (with the invited address when the
-  invitation is email-bound) and becomes a member. Used, revoked or expired invitations answer
-  409 (`invitation_used`, `invitation_closed`).
+- **Accept:** the invitee opens the email link, signs in (with the invited, verified address when
+  the invitation is email-bound) and becomes a member.
+
+## Accept errors
+
+| HTTP | Reason | Meaning |
+|------|--------|---------|
+| 401 | `sign_in_required` | Sign in first, then open the link again |
+| 403 | `email_mismatch` | Signed in with a different address than the one invited |
+| 403 | `email_unverified` | The sign-in provider hasn't verified that email address |
+| 403 | `inviter_inactive` | The inviter was disabled or lost the right to invite; ask for a new invitation |
+| 404 | `invitation_invalid` | Unknown or mistyped link |
+| 409 | `invitation_used` | Already accepted |
+| 410 | `invitation_revoked` | Revoked by the inviter or an admin |
+| 410 | `invitation_expired` | Past its expiry; ask for a new one |
+
+Resending or revoking an invitation that is no longer open answers 409 `invitation_closed`.
+Inviting from a share-based role answers 403 `share_cannot_invite`.
 
 ## Email delivery
 

@@ -56,11 +56,17 @@ Copy-paste argument examples: [references/examples.md](references/examples.md).
   `application/yaml`, `text/html`, `application/javascript`, `text/plain`); Studio's body-format
   picker reads it, and the runtime serves the body bytes as stored. A JSON object `body` is
   stringified for you; send XML or YAML as a string.
-- **Headers are `{ key, value }` rows and all are sent.** Studio can keep unchecked header rows;
-  sending a `headers` array replaces the stored list, so leave `headers` out unless you are
-  changing them.
-- **Never write `[redacted]` back.** Reads show secret header values as `[redacted]`; writing that
-  string fails with `validation_failed`. Leave the field out to keep the stored value.
+- **Header rows are `{ key, value, enabled, description }`.** `enabled` defaults to `true`; rows
+  with `enabled: false` are saved but not sent. A `headers` array replaces the stored list, so
+  either leave `headers` out, or copy every row from `get_route` unchanged, including
+  `enabled: false` and `description`, and change only the row you mean to.
+- **Redacted secrets.** Reads show secret header values as `[redacted]`. Sending a row back with
+  the value exactly as read keeps the stored secret; the marker on a **new** key is refused (400).
+  Never drop a redacted row to get past an error (that deletes the secret), and never type a
+  secret value you don't have: ask the user to enter it in Studio. Details:
+  [references/headers-and-secrets.md](references/headers-and-secrets.md).
+- A script with a syntax error is saved anyway and answers 500 on every request; curl the route
+  right after saving a script.
 - `mode: "script"` and `mode: "forward-mutate"` drop the static status, headers and body.
 - Path params use Express syntax: `/orders/:id`. Methods: GET, POST, PUT, PATCH, DELETE, HEAD,
   OPTIONS, WS.

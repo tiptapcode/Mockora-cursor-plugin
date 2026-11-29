@@ -2,7 +2,7 @@
 
 | OpenAPI | Mockora (`create_route` / `add_response`) |
 |---------|-------------------------------------------|
-| `servers[0].url` path part (`/api/v1`) | `create_environment.endpointPrefix` (`api/v1`) |
+| `servers[0].url` path part (`/api/v1`) | `create_environment.endpointPrefix` (`/api/v1`, leading slash) |
 | tag | folder (`create_folder.name`) |
 | operation `get /pets/{petId}` | `method: "GET"`, `path: "/pets/:petId"` |
 | `summary` / `operationId` | `documentation` |
@@ -10,7 +10,7 @@
 | `content` media type | `Content-Type` header on the response |
 | `example` / `examples` | `body` (first example) |
 | `schema` only | body built from the schema (see below) |
-| 4xx / 5xx responses | `add_response` with `rules`, not default |
+| 4xx / 5xx responses | extra entries in the same `create_route.responses`, with `rules`, not default |
 | `headers` on a response | response `headers` array (`{ key, value }`) |
 | `requestBody` example | quote in `documentation`; optionally a rule on `body` for a variant |
 
@@ -31,6 +31,9 @@
 `{{data "users"}}`.
 
 ## Error variants with rules
+
+Put them in the `responses` array of `create_route` (one write). To add one later, use
+`add_response`:
 
 ```json
 { "environmentId": "env_1", "routeId": "rt_get_user", "expectedVersion": 7,

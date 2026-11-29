@@ -26,9 +26,10 @@ not through MCP tools.**
    Traffic mode and record target are not here: use `set_traffic_mode` / `set_cassette_target`.
 4. Run: `start_mock` (returns `url` and `gatewayUrl`), `stop_mock`, `restart_mock`. Start and
    stop are idempotent.
-5. Copy or check in: `export_environment` (secrets stripped) → save as e.g.
-   `mocks/<name>.mockora.json`; `import_environment` with that `document` creates a **new**
-   environment with new ids (never overwrites), traffic mode `mock`.
+5. Copy or check in: `export_environment` → save as e.g. `mocks/<name>.mockora.json`. Secret
+   values are not removed: they are replaced by the `[redacted]` marker, so the file is safe to
+   commit. `import_environment` with that `document` creates a **new** environment with new ids
+   (never overwrites), traffic mode `mock`, and keeps the stored secrets behind the markers.
 
 ## Workflow: folders
 
@@ -46,8 +47,8 @@ not tokens. Explain the Studio steps instead:
 ## Example: export for the repo
 
 1. `export_environment` `{ "environmentId": "env_1" }`.
-2. Write `environment` to `mocks/payments.mockora.json` and tell the user secret header values
-   were stripped, so they must be re-entered after import.
+2. Write `environment` to `mocks/payments.mockora.json` unchanged. Tell the user secret header
+   values appear as `[redacted]` markers, and that the real values never leave Mockora.
 
 ## Gotchas
 
@@ -56,8 +57,12 @@ not tokens. Explain the Studio steps instead:
 - `gatewayUrl` (`<api>/m/<environmentId>/<prefix>`) is stable across port changes; prefer it in
   shared config. In server mode, record/replay through it needs `X-Mockora-Env-Token`.
 - `reorder_folders` fails unless the list holds every folder id once.
-- `import_environment` refuses documents containing `[redacted]` values: put real values back or
-  remove those headers first.
+- Never replace a `[redacted]` marker in an exported file with a real value, and never strip
+  marker rows to get an import through. If Mockora can't resolve a marker (for example the source
+  secret is gone, or an older version answers `validation_failed`), import without changing the
+  file and ask the user to re-enter that value in Studio.
+- `endpointPrefix` starts with `/` (`/api/v1`).
+- Each token gets 60 writes per 60 s; on `rate_limited` wait `details.retryAfter` seconds.
 - A share link alone never grants access; the person must accept an invitation or already be a
   member.
 

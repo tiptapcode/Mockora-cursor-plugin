@@ -23,7 +23,8 @@ Result: `ok`, `actualCount`, `indeterminateCount` (entries whose truncated body 
 checked), `matches`, `nearMisses` (each with its `entry` and what differed), `epoch`, `source`
 (`live` or `restored`) and `expected`.
 Errors: `invalid_verify_request` (bad pattern, e.g. two body kinds), `validation_failed`
-(a `[REDACTED]` value, unknown keys), `forbidden_scope` (secret header value without `write`),
+(unknown keys), `validation_failed` with reason `redacted_literal_not_allowed` (a
+`[REDACTED]` or `[redacted]` value in `headers` or `query`), `forbidden_scope` (secret header value without `write`),
 `rate_limited` (wait `details.retryAfter` seconds).
 
 ## get_logs (`read`)
@@ -31,6 +32,11 @@ Errors: `invalid_verify_request` (bad pattern, e.g. two body kinds), `validation
 `environmentId`, `limit` (1–200), `cursor`, `method`, `statusCode`, `pathContains`,
 `matched` (`route`, `cassette_hit`, `cassette_miss`, `cassette_record`, `proxy`, `unhandled`),
 `includeBodies` (default true; redacted 2 KB previews). Newest first.
+
+Replay misses are currently logged as `matched: "cassette_hit"` with status 404, so
+`matched: "cassette_miss"` returns nothing. Count misses with `list_unmatched_requests`
+`matchedBy: "miss"` (or `verify_calls` `matchedBy: "miss"`), and count hits as `cassette_hit` rows
+with a status other than 404.
 
 ## list_unmatched_requests (`traffic`)
 

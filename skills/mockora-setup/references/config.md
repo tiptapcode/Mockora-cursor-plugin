@@ -16,10 +16,18 @@ reinstall the file is rotated; the server re-reads it once on a 401.
 
 ## Server
 
+**User-only step.** The agent shows this and the user runs it in their own terminal. The agent
+never asks for the token, never runs these commands and never edits a shell profile.
+
+Prefer reading the token from a secret manager instead of pasting it into a profile:
+
 ```bash
-# ~/.zshrc or ~/.bashrc (never in a repo)
+# Run this yourself, in ~/.zshrc or ~/.bashrc (never in a repo)
 export MOCKORA_API_URL="https://mockora.example.com"
-export MOCKORA_TOKEN="<paste the token from Studio>"
+# macOS Keychain (store it once with: security add-generic-password -s mockora -a "$USER" -w)
+export MOCKORA_TOKEN="$(security find-generic-password -s mockora -w)"
+# or 1Password CLI
+# export MOCKORA_TOKEN="$(op read 'op://Private/Mockora/token')"
 ```
 
 ```json
@@ -58,5 +66,9 @@ Configuration is validated before any network call: an empty token, an unexpande
 | `traffic` | `set_traffic_mode`, `set_cassette_target`, `rotate_env_token`, `verify_calls`, `list_unmatched_requests`, `get_scenario_state` |
 | `destructive` | `delete_environment`, `delete_route`, `delete_folder`, `clear_cassette`, `replace_cassette`, `reset_scenarios`, `reset_request_journal` (each call also needs `confirm: true`) |
 
-Rate limits (server mode, shared across instances): token writes, `verify_calls` and
-`list_unmatched_requests` return `rate_limited` with `details.retryAfter` seconds.
+Rate limits (server mode, shared across instances): each token gets **60 writes per 60 s** by
+default (the server admin can change `MOCKORA_TOKEN_WRITE_LIMIT` and
+`MOCKORA_TOKEN_WRITE_WINDOW_MS`); `verify_calls` and `list_unmatched_requests` are limited too.
+Over the limit: `rate_limited` with `details.retryAfter` seconds (the `Retry-After` header). Wait
+that long, then continue; batch work (several responses in one `create_route`) to use fewer
+writes.
