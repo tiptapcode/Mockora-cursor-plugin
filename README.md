@@ -2,10 +2,10 @@
 
 Mock, record, replay and verify HTTP APIs from Cursor.
 
-The Mockora plugin connects Cursor to [Mockora](https://github.com/tiptapcode/Mockora)
-(desktop app or self-hosted server) through the `@mockora/mcp` MCP server. Agents can
-build mock environments, record real traffic and replay it offline, inspect logs, and
-verify that your code made the calls it should.
+The plugin connects Cursor to [Mockora](https://github.com/tiptapcode/Mockora) (desktop app or
+self-hosted server) through the `@mockora/mcp` MCP server, and adds skills that teach the agent
+the Mockora workflows: build a mock from an OpenAPI spec, edit routes, record and replay real
+traffic, verify calls, and fix errors.
 
 ---
 
@@ -13,14 +13,23 @@ verify that your code made the calls it should.
 
 | Component | File | Purpose |
 |-----------|------|---------|
-| MCP server | `mcp.json` | Runs `npx -y @mockora/mcp@^1` (stdio) against your Mockora |
-| Rule | `rules/mockora-safety.mdc` | Untrusted data, version checks, confirm before destructive or traffic tools |
-| Skill | `skills/mock-from-openapi/` | Build a mock environment from an OpenAPI file or description |
-| Skill | `skills/record-then-replay/` | Record a real API into a cassette, then replay it offline |
-| Skill | `skills/debug-unmatched-request/` | Find out why a request got no route or a cassette miss |
-| Agent | `agents/mock-api-builder.md` | Sets up a running mock end to end |
+| MCP server | `mcp.json` | Runs `npx -y @mockora/mcp@^1` (stdio), 36 tools ([list](mcp-tools.json)) |
+| Rule | `rules/mockora-safety.mdc` | Always on: untrusted data, read-before-write, confirm destructive and traffic tools, never leak tokens |
+| Skill | `skills/mockora-setup/` | Connect desktop or server, tokens and scopes, config errors |
+| Skill | `skills/mock-from-openapi/` | Mock an API from an OpenAPI spec or a list of endpoints, or review a Studio import |
+| Skill | `skills/edit-mock-routes/` | Routes and responses: status, bodies, headers, delays, rules, scripts, SSE, sequences |
+| Skill | `skills/record-then-replay/` | Record a real API into a cassette, replay it offline, redaction caveats |
+| Skill | `skills/verify-mock-calls/` | Assert calls, presence checks for secret headers, logs and paging |
+| Skill | `skills/debug-unmatched-request/` | Why a request got a 404, the wrong variant or a cassette miss |
+| Skill | `skills/manage-environments-and-sharing/` | Environments, folders, export/import; sharing and invites (server only) |
+| Skill | `skills/troubleshoot-mockora-errors/` | What 401/403/409/412/429/503 and every error code mean, and the next step |
+| Agent | `agents/mock-api-builder.md` | Sets up a running, verified mock end to end |
+| Command | `commands/mockora-status.md` | Connection, scopes and environments at a glance |
 | Command | `commands/inspect-mock-traffic.md` | Summarize recent traffic and misses |
 | Command | `commands/verify-calls.md` | Check a client made the expected calls |
+
+Each skill keeps a short `SKILL.md` (when to use it, numbered workflow naming the exact tools, an
+example, gotchas, a verify step) and puts the detail in `references/`.
 
 ---
 
@@ -53,15 +62,18 @@ Needs Node.js 20 or later. Until `@mockora/mcp` 1.x is on npm, build it from the
 file (`mcp-token.json`, mode 0600) that the server picks up, even if you start the app
 after Cursor. Scopes: `read`, `write`, `traffic` (never `destructive`).
 
-**Mockora server:** `MOCKORA_TOKEN` is required. Create a token in Studio → **API tokens**,
+**Mockora server:** `MOCKORA_TOKEN` is required. Create a token in Studio → Settings → **API tokens**,
 export it with an `https` `MOCKORA_API_URL` in your shell profile, add an `env` block to your
 own `~/.cursor/mcp.json` and restart Cursor. Configuration comes from environment variables
 only; never paste a token into `mcp.json` or commit it.
 
+Run this yourself (the agent never handles your token). Reading it from a secret manager keeps it
+out of the file:
+
 ```bash
 # ~/.zshrc or ~/.bashrc
 export MOCKORA_API_URL="https://mockora.example.com"
-export MOCKORA_TOKEN="<paste the token from Studio>"
+export MOCKORA_TOKEN="$(security find-generic-password -s mockora -w)"   # macOS Keychain
 # optional: export MOCKORA_WORKSPACE="<workspace id>"
 ```
 
@@ -91,7 +103,7 @@ If a tool reports `config_placeholder`, Cursor passed the literal `${env:MOCKORA
 API keys are refused; create a personal token instead. The desktop token file is never
 sent to a remote API.
 
-Token scopes (capped at your role; expire after 30 days by default):
+Token scopes (capped at your role; expire after 30 days by default; 60 writes per 60 s):
 
 | Scope | Allows |
 |-------|--------|
@@ -104,62 +116,37 @@ Start with `read` and add scopes only as needed.
 
 ---
 
-## Available MCP tools
-
-**Read** (`read`)
-- `get_status`: API mode, version, token scopes
-- `list_environments`, `get_environment`: environments with mock URL, state and version
-- `list_routes`, `get_route`: routes, responses and rules
-- `get_logs`: recent requests (redacted previews)
-- `get_cassette_summary`, `list_cassette_interactions`: recorded traffic
-- `export_environment`: environment JSON with secrets stripped
-
-**Write** (`write`)
-- `create_environment`, `update_environment`, `import_environment`
-- `create_route`, `update_route`, `add_response`, `update_response`
-- `create_folder`, `rename_folder`, `reorder_folders`
-- `start_mock`, `stop_mock`, `restart_mock`, `reset_replay_session`
-
-**Traffic** (`traffic`)
-- `set_traffic_mode`: mock, record or replay
-- `set_cassette_target`: upstream URL for recording (egress allow-list applies)
-- `rotate_env_token`: new `/m` gateway token, shown once
-- `verify_calls`: count matching calls, with near-misses
-- `list_unmatched_requests`, `get_scenario_state`
-
-**Destructive** (`destructive` + `confirm: true`)
-- `delete_environment`, `delete_route`, `delete_folder`
-- `clear_cassette`, `replace_cassette`
-- `reset_scenarios`, `reset_request_journal`
-
-Resources: `mockora://environments/{id}` and `mockora://environments/{id}/openapi`.
-Prompts: `mock-this-api`, `record-then-replay`, `debug-unmatched-request`.
-
----
-
 ## Usage examples
 
-### Mock an API from its spec
-
-> "Create a Mockora environment from `openapi.yaml` and start it."
-
-The **mock-from-openapi** skill creates folders per tag, a route per operation, starts
-the mock and returns the URL with curl examples.
-
-### Record a real API, then replay it in tests
-
-> "Record calls to https://api.example.com while I run the tests, then switch to replay."
-
-The **record-then-replay** skill sets the target (after you confirm), records, shows what
-was captured, then switches to replay.
-
-### Check your client made the right calls
-
-> "Verify POST /orders was called exactly once with `currency: USD`."
-
-`verify_calls` returns `ok`, the actual count and any near-misses with the fields that differed.
+| Ask | Skill |
+|-----|-------|
+| "Create a mock from `openapi.yaml` and start it." | mock-from-openapi |
+| "Make `POST /payments` return 503 with a 2 second delay when `X-Fail: 503` is sent." | edit-mock-routes |
+| "Record calls to https://api.example.com while I run the tests, then switch to replay." | record-then-replay |
+| "Verify `POST /orders` was called exactly once with `currency: USD` and an Authorization header." | verify-mock-calls |
+| "Why does `GET /users/7` return 404 from the mock?" | debug-unmatched-request |
+| "Export this environment into `mocks/` so the team can import it." | manage-environments-and-sharing |
+| "What does `version_conflict` mean?" | troubleshoot-mockora-errors |
 
 ---
+
+## Development
+
+```bash
+node scripts/validate.mjs                  # manifest, rules, skills lint, secret scan (CI runs this)
+node scripts/check-tools.mjs ../Mockora    # mcp-tools.json vs the built MCP's tools/list
+```
+
+The skills lint checks: `name` matches the folder, a trigger-style `description` (80–1024
+characters, with "Use when"), `## Workflow` / `## Gotchas` / `## Verify` headings, SKILL.md under
+500 lines, links and `#anchors` resolve, every reference file is linked, every tool-like name is a
+real tool and every tool is covered, example JSON parses and fits a tool's arguments, and no
+example uses a redaction marker as a matcher.
+
+`check-tools.mjs` starts the built server (`packages/mcp/dist`, read-only) and compares names,
+scopes, argument names, required arguments and `confirm`. After a Mockora MCP change, update the
+skills and run it with `--write`. CI runs it too when the repo has a `MOCKORA_READ_TOKEN` secret
+(read-only access to the private Mockora repo); without it that job is skipped.
 
 ## Links
 

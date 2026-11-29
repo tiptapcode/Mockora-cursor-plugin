@@ -1,7 +1,7 @@
 {
   "name": "mockora",
   "displayName": "Mockora",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Local-first API mocking with Mockora: build mock environments, record and replay real traffic, verify calls and inspect logs from Cursor.",
   "author": {
     "name": "Mockora"
