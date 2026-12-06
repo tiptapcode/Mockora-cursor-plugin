@@ -38,7 +38,7 @@ description: >-
 | Miss, `body_hash` | Request body differs from the recording (timestamps, random ids) | Make the client deterministic, or add a route for that call |
 | Miss, `path` / `method` | Different query order is fine (normalized); a different path or method is not | Record that call |
 | Miss, `state_required` | Strict matching and calls out of order | Run in recorded order, or reset the session |
-| 401 "Environment token required" (`/m` or the direct mock URL) | Server-mode record/replay needs `X-Mockora-Env-Token` | The user copies the token from Studio (environment Settings → Access token) into the client config |
+| 401 "Environment token required" (`/m` or the direct mock URL) | Server-mode record/replay needs `X-Mockora-Env-Token` | The user rotates the token in Studio: open the environment's Settings tab, go to the Cassette row, and click Rotate env token; the new token is shown once in a notice, then they put it in the client config |
 | 503 `Retry-After: 2` on `/m` | Failover in progress | Retry after 2 s |
 
 Detailed matching rules and worked cases: [references/matching.md](references/matching.md).

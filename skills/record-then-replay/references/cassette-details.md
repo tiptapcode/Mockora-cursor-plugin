@@ -44,10 +44,10 @@ Saving routes or folders does not reset the session.
 - Record and replay need `X-Mockora-Env-Token` (separate from any upstream `Authorization` the
   client sends) on `/m/<environmentId>` and on the direct mock URL. Without it: 401 "Environment
   token required".
-- Token hand-off: the user copies the token from Studio (environment Settings → Access token) into
-  the test runner's secret store. The agent never asks for it, repeats it or writes it to a file.
-  Rotation happens only in Studio → Settings → Environment token, which shows the new token once.
-  `rotate_env_token` makes no API call and always returns `rotate_in_studio`; nothing changes.
+- Token hand-off: the user rotates the token in Studio (open the environment's Settings tab, go to
+  the Cassette row, and click Rotate env token; the new token is shown once in a notice) and stores
+  it in the test runner's secret store. The agent never asks for it, repeats it or writes it to a
+  file. `rotate_env_token` makes no API call and always returns `rotate_in_studio`; nothing changes.
 - Multi-instance: one instance owns a running environment. During failover (about 10–12 s) `/m`
   answers 503 with `Retry-After: 2` and reason `failover_in_progress`; the gateway never retries a
   request itself, so retry in the client after the delay.
