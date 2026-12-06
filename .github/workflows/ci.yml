@@ -21,32 +21,40 @@ jobs:
 
   # mcp-tools.json vs the real MCP tools/list (names, scopes, arguments, required, confirm).
   # Mockora is private: this runs only when the repo has a MOCKORA_READ_TOKEN secret
-  # (a fine-grained, read-only token for tiptapcode/Mockora); otherwise it is skipped.
-  mcp-drift:
+  # (a fine-grained, read-only token for tiptapcode/Mockora); otherwise mcp-drift is skipped.
+  mcp-drift-gate:
     runs-on: ubuntu-latest
-    env:
-      HAS_TOKEN: ${{ secrets.MOCKORA_READ_TOKEN != '' }}
+    outputs:
+      has_token: ${{ steps.gate.outputs.has_token }}
     steps:
-      - name: Skip notice
-        if: env.HAS_TOKEN != 'true'
-        run: echo "::notice::MOCKORA_READ_TOKEN is not set; skipping the MCP drift check (run scripts/check-tools.mjs locally)"
+      - id: gate
+        env:
+          TOKEN: ${{ secrets.MOCKORA_READ_TOKEN }}
+        run: |
+          if [ -n "$TOKEN" ]; then
+            echo "has_token=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "has_token=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::MOCKORA_READ_TOKEN is not set; skipping the MCP drift check (run scripts/check-tools.mjs locally)"
+          fi
+
+  mcp-drift:
+    needs: mcp-drift-gate
+    if: needs.mcp-drift-gate.outputs.has_token == 'true'
+    runs-on: ubuntu-latest
+    steps:
       - uses: actions/checkout@v4
-        if: env.HAS_TOKEN == 'true'
       - uses: actions/checkout@v4
-        if: env.HAS_TOKEN == 'true'
         with:
           repository: tiptapcode/Mockora
           ref: main
           path: mockora
           token: ${{ secrets.MOCKORA_READ_TOKEN }}
       - uses: actions/setup-node@v4
-        if: env.HAS_TOKEN == 'true'
         with:
           node-version: "22"
       - name: Build the Mockora MCP server
-        if: env.HAS_TOKEN == 'true'
         working-directory: mockora
         run: npm ci && npm run build:packages
       - name: Compare mcp-tools.json with tools/list
-        if: env.HAS_TOKEN == 'true'
         run: node scripts/check-tools.mjs mockora

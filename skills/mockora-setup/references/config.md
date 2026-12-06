@@ -67,7 +67,7 @@ Configuration is validated before any network call: an empty token, an unexpande
 | `destructive` | `delete_environment`, `delete_route`, `delete_folder`, `clear_cassette`, `replace_cassette`, `reset_scenarios`, `reset_request_journal` (each call also needs `confirm: true`) |
 
 `rotate_env_token` needs no scope and changes nothing: it always refuses with `rotate_in_studio`.
-Environment tokens are rotated only in Studio → Settings → Environment token.
+Rotate environment tokens in Studio: open the environment's Settings tab, go to the Cassette row, and click Rotate env token. The new token is shown once in a notice.
 
 Rate limits (server mode, shared across instances): each token gets **60 writes per 60 s** by
 default (the server admin can change `MOCKORA_TOKEN_WRITE_LIMIT` and

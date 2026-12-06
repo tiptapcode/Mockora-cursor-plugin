@@ -13,7 +13,7 @@ covered by the mockora-setup skill.
 | `lease_held` | API 409 | Another instance owns the running environment; it keeps serving |
 | `journal_epoch_changed` | API 409 | Journal restarted (failover or restart) |
 | `mock_not_running` | API 409 | Start the mock |
-| `rotate_in_studio` | `rotate_env_token` (MCP, no API call) | Env tokens are rotated only in Studio → Settings → Environment token (shown once). Nothing changed; the current token still works. Tell the user |
+| `rotate_in_studio` | `rotate_env_token` (MCP, no API call) | Env tokens are rotated in Studio: open the environment's Settings tab, go to the Cassette row, and click Rotate env token. The new token is shown once in a notice. Nothing changed; the current token still works. Tell the user |
 | `redacted_literal_not_allowed` | `verify_calls` 400 | A `[REDACTED]` / `[redacted]` marker used as a header or query matcher; use `true` / `false` presence instead |
 | `redacted_value` | `replace_cassette` 400 | The cassette holds redaction markers (a redacted export); only an admin session's unredacted export can be uploaded |
 | `import_too_large` | OpenAPI import 400 | Spec too big or too deeply nested for the import budget; split it or import fewer paths |
@@ -41,7 +41,7 @@ covered by the mockora-setup skill.
 | 404, `X-Mockora-Cassette: miss`, `failedChecks` | Replay miss (see debug-unmatched-request). The log currently records it as `cassette_hit` with status 404; count misses with `matchedBy: "miss"` |
 | 500 with a script error message | A script response with a syntax error (saved without compiling) |
 | 404, no cassette header | No route matched in `mock` mode |
-| 401 "Environment token required" | Server-mode record/replay without `X-Mockora-Env-Token`, on `/m` **or** the direct mock URL; the user copies the token from Studio |
+| 401 "Environment token required" | Server-mode record/replay without `X-Mockora-Env-Token`, on `/m` **or** the direct mock URL; the user rotates in Studio (environment Settings tab, Cassette row, Rotate env token) and the new token is shown once in a notice |
 | 503 + `Retry-After: 2` | Failover; the gateway never retries itself, so a POST is never sent twice |
 | 422 on a repeated `Idempotency-Key` | Same key, different body, within a replay session |
 | `X-Mockora-Cassette: skipped` | Forwarded but not stored (cap, concurrent clear/replace, write error) |

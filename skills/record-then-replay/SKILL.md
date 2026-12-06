@@ -26,11 +26,11 @@ before `set_cassette_target` or `set_traffic_mode`.**
    to allow it in Studio; you cannot change it.
 4. `start_mock` (or `restart_mock`). Server mode: record and replay need the
    `X-Mockora-Env-Token` header on **both** the gateway (`/m/<environmentId>`) and the direct mock
-   URL. The user copies the token from Studio (environment Settings → Access token) into their
-   client or CI secret store; you never ask for it, see it or write it. If it must be replaced,
-   tell the user to rotate it in Studio → Settings → Environment token (Studio shows the new one
-   once; the old one stops working, so CI secrets need updating). `rotate_env_token` cannot do it:
-   it always returns `rotate_in_studio` and changes nothing.
+   URL. The user rotates the token in Studio: open the environment's Settings tab, go to the
+   Cassette row, and click Rotate env token; the new token is shown once in a notice, then they
+   store it in their client or CI secret store. You never ask for it, see it or write it. Rotating
+   replaces the old token, so CI secrets need updating. `rotate_env_token` cannot do it: it always
+   returns `rotate_in_studio` and changes nothing.
 5. User runs the client against the mock URL. Then `get_cassette_summary` (count, size, session)
    and `list_cassette_interactions` (method, path, status, `used`) to confirm the capture.
 6. Confirm, then `set_traffic_mode` `mode: "replay"`. Upstream is no longer contacted.
